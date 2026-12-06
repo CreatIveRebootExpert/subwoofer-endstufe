@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: github-pages
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:
@@ -28,6 +28,7 @@ jobs:
           persist-credentials: false
       - name: Prüfen, ob der Commit noch auf main liegt
         id: stand
+        shell: bash
         run: |
           aktuell="$(git ls-remote --exit-code origin refs/heads/main | cut -f1)"
           if [ "$aktuell" = "$GITHUB_SHA" ]; then
