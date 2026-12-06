@@ -238,6 +238,10 @@ p:last-child { margin-bottom: 0; }
 .feld-nutzen dt { color: var(--nutzen-text); }
 .feld-teilmodell code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
 .feld-warum { background: var(--bg-erhoeht); padding: 10px 12px; border-radius: var(--radius-klein); }
+.feld-bauteile table.bauteile { border-collapse: collapse; font-size: .85rem; width: 100%; }
+.feld-bauteile th, .feld-bauteile td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+.feld-bauteile code, .feld-netze code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+.feld-netze ul.netze { margin: 0; padding-left: 18px; font-size: .88rem; }
 .tiefer { margin-top: 14px; }
 .tiefer.geplant { color: var(--text-leise); font-size: .9rem; }
 .knopf {
@@ -253,6 +257,7 @@ p:last-child { margin-bottom: 0; }
 .belege summary { cursor: pointer; font-weight: 650; color: var(--text-leise); }
 .belege ul { margin: 8px 0 0; padding-left: 20px; }
 .tiefer-liste ul { list-style: none; padding: 0; margin: 0 0 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.tiefer-liste li.uebersprungen { padding: 9px 14px; border-radius: 10px; border: 1px dashed var(--linie); color: var(--text-leise); max-width: 60ch; }
 .tiefer-liste a { display: inline-block; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--linie); background: var(--bg-flaeche); text-decoration: none; font-weight: 600; box-shadow: var(--schatten); }
 .knotenliste > h2 { font-size: 1.3rem; margin: 26px 0 14px; }
 
