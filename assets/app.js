@@ -38,13 +38,14 @@
     kurz.style.top = y + 'px';
   }
   function versteckeKurz() { if (kurz) kurz.hidden = true; }
-  $$('a.begriff').forEach(function (a) {
+  function begriffsInfo(a) {
     var def = a.getAttribute('data-def');
     a.addEventListener('mouseenter', function () { zeigeKurz(a, a.textContent, def); });
     a.addEventListener('focus', function () { zeigeKurz(a, a.textContent, def); });
     a.addEventListener('mouseleave', versteckeKurz);
     a.addEventListener('blur', versteckeKurz);
-  });
+  }
+  $$('a.begriff').forEach(begriffsInfo);
 
   /* ---------- Knotendaten und Panel ---------- */
   var daten = {};
@@ -66,7 +67,17 @@
     var bel = $('details.belege', klon);
     if (bel) bel.open = true;
     panelInhalt.replaceChildren(klon);
-    $$('a.begriff', panelInhalt).forEach(function (a) { a.removeAttribute('data-def'); a.removeAttribute('class'); });
+    /* Im Panel steht ein Knoten für sich: Fachbegriffe sind hier immer verlinkt und mit Kurzinfo,
+       auch wenn die Seite sie schon an anderer Stelle erklärt (dort steht ein schlichter span). */
+    $$('span.begriff-wdh', panelInhalt).forEach(function (s) {
+      var a = document.createElement('a');
+      a.className = 'begriff';
+      a.href = 'glossar.html#g-' + s.getAttribute('data-begriff');
+      a.setAttribute('data-def', s.getAttribute('data-def'));
+      a.textContent = s.textContent;
+      s.replaceWith(a);
+    });
+    $$('a.begriff', panelInhalt).forEach(begriffsInfo);
     panel.hidden = false;
     rahmen.classList.add('mit-panel');
     markiere();
