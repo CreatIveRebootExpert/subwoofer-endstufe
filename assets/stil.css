@@ -349,3 +349,44 @@ a.begriff:hover, a.begriff:focus-visible { color: var(--akzent); }
 .baum a { overflow-wrap: anywhere; }
 .e4-link { white-space: nowrap; }
 @media print { .tabelle-rahmen { overflow: visible; } .tabellen-karte table { font-size: 9pt; } }
+
+/* Knotengraph (#290): Assets, Ports, Kennwerte mit Reife */
+.feld-asset dl.kv { display: grid; gap: 4px; margin: 0; font-size: .9rem; }
+.feld-asset dl.kv > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; }
+.feld-asset dl.kv dt { font-size: .8rem; letter-spacing: 0; text-transform: none; font-weight: 650; margin: 0; }
+.feld-ports table, .feld-eigenschaften table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+.feld-ports th, .feld-ports td, .feld-eigenschaften th, .feld-eigenschaften td { text-align: left; vertical-align: top; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--linie); }
+.feld-ports code, .feld-eigenschaften code, .feld-asset code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+.feld-eigenschaften small { color: var(--text-leise); }
+.beleg-klein { margin: 0; padding-left: 16px; }
+.art, .reife { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1px solid var(--linie); font-size: .78rem; white-space: nowrap; }
+.art-signal { border-color: #2563eb; } .art-rueckfuehrung { border-color: #9333ea; }
+.art-leistung, .art-rueckspeisung { border-color: #ea580c; } .art-versorgung { border-color: #16a34a; }
+.art-schutz { border-color: #dc2626; } .art-thermisch { border-color: #6b7280; }
+.reife-angenommen { border-style: dotted; } .reife-datenblatt, .reife-berechnet { border-style: dashed; }
+.reife-simuliert { border-style: solid; } .reife-gemessen { border-style: solid; border-width: 2px; font-weight: 650; }
+.reife-zeile { margin: 8px 0 16px; font-size: .9rem; color: var(--text-leise); }
+
+/* Abgeleitete Ansichten (#290): Reife und Bauteile */
+.reife-tabelle, .stueckliste, .bezug, .karte table.eigenschaften { border-collapse: collapse; width: 100%; font-size: .84rem; }
+.reife-tabelle th[scope=col] { font-size: .78rem; }
+.reife-tabelle th, .reife-tabelle td, .stueckliste th, .stueckliste td, .bezug th, .bezug td,
+.karte table.eigenschaften th, .karte table.eigenschaften td { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--linie); }
+.reife-tabelle th[scope=col], .stueckliste th[scope=col], .bezug th[scope=col], .karte table.eigenschaften th { color: var(--text-leise); font-weight: 600; }
+.reife-tabelle .zahl, .stueckliste .zahl { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; padding-right: 10px; }
+.reife-tabelle tr.ohne-kennwerte { color: var(--text-leise); }
+.reife-tabelle .rahmen-zeile { padding-left: 1.4em; font-weight: 500; }
+.reife-tabelle th[scope=row], .stueckliste th[scope=row] { font-weight: 500; }
+.stueckliste code, .bezug code, .asset code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; }
+.asset { scroll-margin-top: calc(var(--kopf-h) + 16px); }
+.asset:target { outline: 3px solid var(--akzent); }
+.asset h4 { margin: 14px 0 6px; }
+.asset small { color: var(--text-leise); }
+.knoten-raster.assets { grid-template-columns: 1fr; }
+.asset h3 { margin: 0 0 6px; }
+
+/* Festlegungen am Knoten (#290, Arbeitspaket 6) */
+.festlegungen { margin: 0; padding-left: 16px; font-size: .9rem; }
+.festlegungen li { margin-bottom: 6px; }
+.festlegung-stand { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1px solid var(--linie); font-size: .78rem; }
+.festlegung-festgelegt { border-color: #16a34a; } .festlegung-vorbehalt { border-color: #d97706; } .festlegung-empfehlung { border-style: dashed; }
