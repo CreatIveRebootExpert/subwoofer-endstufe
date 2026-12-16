@@ -390,3 +390,6 @@ a.begriff:hover, a.begriff:focus-visible { color: var(--akzent); }
 .festlegungen li { margin-bottom: 6px; }
 .festlegung-stand { display: inline-block; padding: 0 7px; border-radius: 999px; border: 1px solid var(--linie); font-size: .78rem; }
 .festlegung-festgelegt { border-color: #16a34a; } .festlegung-vorbehalt { border-color: #d97706; } .festlegung-empfehlung { border-style: dashed; }
+
+.ersatz { padding-left: 1.2em; }
+.ersatz > li { margin: 0.8em 0; }
