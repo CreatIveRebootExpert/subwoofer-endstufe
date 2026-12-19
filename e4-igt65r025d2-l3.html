@@ -48,45 +48,55 @@
   </div>
   <ul class="legende" aria-label="Legende"><li><span class="chip stand-netzliste"><span aria-hidden="true">▣</span> Netzliste</span> Beim Build aus der SPICE-Netzliste erzeugt; zeigt, was in der Datei steht, und ist keine eigene Entscheidung.</li></ul>
   <p class="hinweis">Knoten anklicken oder mit Tab anwählen und Enter drücken. Zoom mit Strg/Cmd + Mausrad, verschieben durch Ziehen.</p>
-  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".3"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
+  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".5"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
   <div class="dia-druck" id="dia-druck" aria-hidden="true"></div>
   <noscript><p class="hinweis">Das Diagramm braucht JavaScript. Die Bausteine stehen unten als Liste.</p></noscript>
   <script type="text/plain" id="dia-quelle">flowchart LR
-  N_drain(["drain"])
-  N_gate(["gate"])
-  N_source(["source"])
-  N_source_k(["source_k"])
-  N_tj(["Tj"])
-  N_tcase(["Tcase"])
-  N_1(("1"))
-  N_2(("2"))
-  N_3(("3"))
-  N_4(("4"))
-  N_d1a(("d1a"))
-  N_g(("g"))
-  N_s1(("s1"))
-  N_s1a(("s1a"))
-  N_s1ask(("s1ask"))
   E_x1[["X1<br>GaN_var_600V_NormOFF_gen2"]]
-  E_lg["Lg<br>Lg*if(dgfs==99,0,1)"]
-  E_rg["Rg<br>Rgext"]
-  E_ls["Ls<br>Ls*if(dgfs==99,0,1)"]
   E_gs("Gs<br>G-Quelle")
-  E_rsa["Rsa<br>1Meg"]
-  E_ld["Ld<br>Ld*if(dgfs==99,0,1)"]
-  E_rda["Rda<br>Rd"]
-  E_rssk["Rssk<br>Rss"]
-  E_lssk["Lssk<br>Lss"]
-  E_c_czth1["C_CZth1<br>14.4503u/(1+0.30*lz…"]
-  E_c_czth2["C_CZth2<br>17.17u/(1+0.30*lzth)"]
-  E_c_czth3["C_CZth3<br>54.8717u/(1+0.30*lz…"]
-  E_c_czth4["C_CZth4<br>942.686u/(1+0.30*lz…"]
-  E_c_czth5["C_CZth5<br>5.02974m/(1+0.30*lz…"]
-  E_r_rth1["R_Rth1<br>472.157u*(1+0.30*lz…"]
-  E_r_rth2["R_Rth2<br>9.06577m*(1+0.30*lz…"]
-  E_r_rth3["R_Rth3<br>32.8442m*(1+0.30*lz…"]
-  E_r_rth4["R_Rth4<br>72.1035m*(1+0.30*lz…"]
-  E_r_rth5["R_Rth5<br>295.999m*(1+0.30*lz…"]
+  subgraph GR0["Gate-Zweig"]
+    N_gate(["gate"])
+    N_g(("g"))
+    E_lg["Lg<br>Lg*if(dgfs==99,0,1)"]
+    E_rg["Rg<br>Rgext"]
+  end
+  subgraph GR1["Source-Zweig"]
+    N_source(["source"])
+    N_s1(("s1"))
+    N_s1a(("s1a"))
+    E_ls["Ls<br>Ls*if(dgfs==99,0,1)"]
+    E_rsa["Rsa<br>1Meg"]
+  end
+  subgraph GR2["Drain-Zweig"]
+    N_drain(["drain"])
+    N_d1a(("d1a"))
+    E_ld["Ld<br>Ld*if(dgfs==99,0,1)"]
+    E_rda["Rda<br>Rd"]
+  end
+  subgraph GR3["Source-Kelvin-Zweig"]
+    N_source_k(["source_k"])
+    N_s1ask(("s1ask"))
+    E_rssk["Rssk<br>Rss"]
+    E_lssk["Lssk<br>Lss"]
+  end
+  subgraph GR4["Thermisches Netz (Tj bis Gehäuse)"]
+    N_tj(["Tj"])
+    N_tcase(["Tcase"])
+    N_1(("1"))
+    N_2(("2"))
+    N_3(("3"))
+    N_4(("4"))
+    E_c_czth1["C_CZth1<br>14.4503u/(1+0.30*lz…"]
+    E_c_czth2["C_CZth2<br>17.17u/(1+0.30*lzth)"]
+    E_c_czth3["C_CZth3<br>54.8717u/(1+0.30*lz…"]
+    E_c_czth4["C_CZth4<br>942.686u/(1+0.30*lz…"]
+    E_c_czth5["C_CZth5<br>5.02974m/(1+0.30*lz…"]
+    E_r_rth1["R_Rth1<br>472.157u*(1+0.30*lz…"]
+    E_r_rth2["R_Rth2<br>9.06577m*(1+0.30*lz…"]
+    E_r_rth3["R_Rth3<br>32.8442m*(1+0.30*lz…"]
+    E_r_rth4["R_Rth4<br>72.1035m*(1+0.30*lz…"]
+    E_r_rth5["R_Rth5<br>295.999m*(1+0.30*lz…"]
+  end
 
   E_x1 ---|"Pin 1"| N_d1a
   E_x1 ---|"Pin 2"| N_g

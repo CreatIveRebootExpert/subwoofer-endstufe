@@ -48,7 +48,7 @@
   </div>
   <ul class="legende" aria-label="Legende"><li><span class="chip stand-netzliste"><span aria-hidden="true">▣</span> Netzliste</span> Beim Build aus der SPICE-Netzliste erzeugt; zeigt, was in der Datei steht, und ist keine eigene Entscheidung.</li></ul>
   <p class="hinweis">Knoten anklicken oder mit Tab anwählen und Enter drücken. Zoom mit Strg/Cmd + Mausrad, verschieben durch Ziehen.</p>
-  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".3"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
+  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".5"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
   <div class="dia-druck" id="dia-druck" aria-hidden="true"></div>
   <noscript><p class="hinweis">Das Diagramm braucht JavaScript. Die Bausteine stehen unten als Liste.</p></noscript>
   <script type="text/plain" id="dia-quelle">flowchart LR
@@ -57,27 +57,35 @@
   N_disable(["disable"])
   N_outp(["outp"])
   N_outn(["outn"])
-  N_carrier(("carrier"))
-  N_drive_n(("drive_n"))
-  N_drive_p(("drive_p"))
-  N_gate_enable(("gate_enable"))
-  N_swn(("swn"))
-  N_swp(("swp"))
-  E_vtriangle("Vtriangle<br>Spannungsquelle")
-  E_bgate("Bgate<br>B V-Quelle")
-  E_bdrivep("BdriveP<br>B V-Quelle")
-  E_bdriven("BdriveN<br>B V-Quelle")
-  E_sphigh["SpHigh<br>BRIDGE_SW"]
-  E_splow["SpLow<br>BRIDGE_SW"]
-  E_snhigh["SnHigh<br>BRIDGE_SW"]
-  E_snlow["SnLow<br>BRIDGE_SW"]
-  E_dphigh["DpHigh<br>BODY"]
-  E_dplow["DpLow<br>BODY"]
-  E_dnhigh["DnHigh<br>BODY"]
-  E_dnlow["DnLow<br>BODY"]
-  E_xfilter[["Xfilter<br>BTL_OUTPUT_FILTER"]]
-  E_rprobep["RprobeP<br>1Meg"]
-  E_rproben["RprobeN<br>1Meg"]
+  subgraph GR0["Träger und Sperre"]
+    N_carrier(("carrier"))
+    N_gate_enable(("gate_enable"))
+    E_vtriangle("Vtriangle<br>Spannungsquelle")
+    E_bgate("Bgate<br>B V-Quelle")
+  end
+  subgraph GR1["Ansteuerung der Brückenzweige"]
+    N_drive_n(("drive_n"))
+    N_drive_p(("drive_p"))
+    E_bdrivep("BdriveP<br>B V-Quelle")
+    E_bdriven("BdriveN<br>B V-Quelle")
+  end
+  subgraph GR2["Brückenzweige mit Body-Dioden"]
+    N_swn(("swn"))
+    N_swp(("swp"))
+    E_sphigh["SpHigh<br>BRIDGE_SW"]
+    E_splow["SpLow<br>BRIDGE_SW"]
+    E_snhigh["SnHigh<br>BRIDGE_SW"]
+    E_snlow["SnLow<br>BRIDGE_SW"]
+    E_dphigh["DpHigh<br>BODY"]
+    E_dplow["DpLow<br>BODY"]
+    E_dnhigh["DnHigh<br>BODY"]
+    E_dnlow["DnLow<br>BODY"]
+  end
+  subgraph GR3["Ausgangsfilter und Messlast"]
+    E_xfilter[["Xfilter<br>BTL_OUTPUT_FILTER"]]
+    E_rprobep["RprobeP<br>1Meg"]
+    E_rproben["RprobeN<br>1Meg"]
+  end
 
   E_vtriangle --- N_carrier
   E_bgate --> N_gate_enable

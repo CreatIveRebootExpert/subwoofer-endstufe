@@ -185,7 +185,7 @@ p:last-child { margin-bottom: 0; }
   background-color: var(--bg-erhoeht);
   background-image: radial-gradient(color-mix(in srgb, var(--text-leise) 22%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
-  cursor: grab; touch-action: none;
+  cursor: grab; touch-action: pan-y;
 }
 .dia-fenster.zieht { cursor: grabbing; }
 .dia-innen { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }

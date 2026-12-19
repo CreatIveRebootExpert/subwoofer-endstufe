@@ -48,7 +48,7 @@
   $$('a.begriff').forEach(begriffsInfo);
 
   /* ---------- Knotendaten und Panel ---------- */
-  var daten = {};
+  var daten = Object.create(null);  /* kein Prototyp: #k-constructor, #k-__proto__ treffen nichts (Issue #175) */
   $$('.knoten[data-id]').forEach(function (a) {
     daten[a.dataset.id] = {
       el: a, titel: a.dataset.titel, kurz: a.dataset.kurz, stand: a.dataset.stand,
@@ -114,10 +114,11 @@
 
   /* ---------- Diagramm ---------- */
   var quelle = $('#dia-quelle'), fenster = $('#dia-fenster'), innen = $('#dia-innen'), druck = $('#dia-druck');
-  function quelltext() { return quelle.textContent.replace(/<\\\/script/g, '</script'); }
+  function quelltext() { return quelle.textContent.replace(/<\\\/script/g, '</script').replace(/<\\!--/g, '<!--'); }
 
   function Diagramm() {
     var zoom = 1, x = 0, y = 0, breite = 0, hoehe = 0, zaehler = 0, bewegt = false;
+    var veraendert = false;  /* Nutzer hat Zoom oder Ausschnitt verändert: Größenänderung des Fensters lässt ihn stehen */
     var self = this;
 
     function anwenden() { innen.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')'; }
@@ -128,6 +129,7 @@
       zoom = Math.max(parseFloat(fenster.dataset.zoomMin) || .65, Math.min(1, (f.width - 32) / breite, (f.height - 32) / hoehe));
       x = breite * zoom > f.width - 32 ? 16 : (f.width - breite * zoom) / 2;
       y = (f.height - hoehe * zoom) / 2;
+      veraendert = false;
       anwenden();
     }
     function zoomUm(faktor, px, py) {
@@ -136,6 +138,7 @@
       x = px - (px - x) * faktor;
       y = py - (py - y) * faktor;
       zoom = neu;
+      veraendert = true;
       anwenden();
     }
     this.zeige = function (id) {
@@ -198,7 +201,11 @@
         svg.setAttribute('height', hoehe);
         svg.style.maxWidth = 'none';
         verdrahte(svg);
-        fenster.style.height = Math.round(Math.max(320, Math.min(hoehe + 72, window.innerHeight * .74, 760))) + 'px';
+        /* Fensterhöhe: ganze Zeichnung, höchstens 74 % des Fensters (bis 760 px) – bei einem hohen Diagramm so hoch,
+           dass es beim Öffnen im Mindestzoom ganz zu sehen ist (bis 1200 px; die Seite scrollt dann senkrecht, Issue #175). */
+        var zmin = parseFloat(fenster.dataset.zoomMin) || .65;
+        var normal = Math.min(window.innerHeight * .74, 760), noetig = Math.min(hoehe * zmin + 32, 1200);
+        fenster.style.height = Math.round(Math.max(320, Math.min(hoehe + 72, Math.max(normal, noetig)))) + 'px';
         einpassen();
         await zeichneDruck();
         wurzel.dataset.diagramm = 'bereit';
@@ -251,32 +258,68 @@
       var f = fenster.getBoundingClientRect();
       zoomUm(Math.exp(-ev.deltaY * 0.01), ev.clientX - f.left, ev.clientY - f.top);
     }, { passive: false });
-    /* Verschieben durch Ziehen; Klick auf Knoten bleibt möglich */
-    var start = null;
+    /* Verschieben durch Ziehen und Zoomen mit zwei Fingern; Klick auf Knoten bleibt möglich.
+       CSS ``touch-action: pan-y``: ein Finger senkrecht scrollt die Seite, alles andere (waagerechtes
+       Ziehen, Zwei-Finger-Geste) gehört dem Diagramm (Issue #175). */
+    var zeiger = new Map(), start = null, pinch = null;
+    function mitte() {
+      var p = Array.from(zeiger.values()), f = fenster.getBoundingClientRect();
+      return { x: (p[0].x + p[1].x) / 2 - f.left, y: (p[0].y + p[1].y) / 2 - f.top,
+               d: Math.max(1, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)) };
+    }
+    function einZeigerStart() {
+      var p = Array.from(zeiger.values())[0];
+      start = p ? { px: p.x, py: p.y, x: x, y: y } : null;
+    }
     fenster.addEventListener('pointerdown', function (ev) {
-      if (ev.button !== 0) return;
-      start = { px: ev.clientX, py: ev.clientY, x: x, y: y };
-      bewegt = false;
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (zeiger.size === 2) {
+        var m = mitte();
+        pinch = { d: m.d, zoom: zoom, mx: m.x, my: m.y, x: x, y: y };
+        start = null;
+        bewegt = true;
+      } else if (zeiger.size === 1) {
+        einZeigerStart();
+        bewegt = false;
+      }
     });
     window.addEventListener('pointermove', function (ev) {
+      if (!zeiger.has(ev.pointerId)) return;
+      zeiger.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinch && zeiger.size === 2) {
+        var m = mitte(), neu = Math.max(.15, Math.min(3, pinch.zoom * m.d / pinch.d)), k = neu / pinch.zoom;
+        /* Der Diagrammpunkt unter der Anfangsmitte folgt der Mitte der beiden Finger. */
+        x = m.x - (pinch.mx - pinch.x) * k;
+        y = m.y - (pinch.my - pinch.y) * k;
+        zoom = neu; veraendert = true;
+        anwenden();
+        return;
+      }
       if (!start) return;
       var dx = ev.clientX - start.px, dy = ev.clientY - start.py;
       if (!bewegt && Math.hypot(dx, dy) < 5) return;
       bewegt = true;
+      veraendert = true;
       fenster.classList.add('zieht');
       x = start.x + dx; y = start.y + dy;
       anwenden();
     });
-    function ende() {
-      start = null;
-      fenster.classList.remove('zieht');
-      setTimeout(function () { bewegt = false; }, 0);
+    function ende(ev) {
+      zeiger.delete(ev.pointerId);
+      pinch = null;
+      if (zeiger.size === 1) einZeigerStart();  /* ein Finger bleibt liegen: weiter verschieben, ohne Sprung */
+      if (zeiger.size === 0) {
+        start = null;
+        fenster.classList.remove('zieht');
+        setTimeout(function () { bewegt = false; }, 0);
+      }
     }
     window.addEventListener('pointerup', ende);
     window.addEventListener('pointercancel', ende);
     /* Fokus darf den Ausschnitt nicht per Scroll verschieben */
     fenster.addEventListener('scroll', function () { fenster.scrollLeft = 0; fenster.scrollTop = 0; });
-    window.addEventListener('resize', function () { einpassen(); });
+    window.addEventListener('resize', function () { if (!veraendert) einpassen(); });
   }
 
   if (quelle && fenster && innen) {

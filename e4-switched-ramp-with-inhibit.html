@@ -48,7 +48,7 @@
   </div>
   <ul class="legende" aria-label="Legende"><li><span class="chip stand-netzliste"><span aria-hidden="true">▣</span> Netzliste</span> Beim Build aus der SPICE-Netzliste erzeugt; zeigt, was in der Datei steht, und ist keine eigene Entscheidung.</li></ul>
   <p class="hinweis">Knoten anklicken oder mit Tab anwählen und Enter drücken. Zoom mit Strg/Cmd + Mausrad, verschieben durch Ziehen.</p>
-  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".3"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
+  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".5"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
   <div class="dia-druck" id="dia-druck" aria-hidden="true"></div>
   <noscript><p class="hinweis">Das Diagramm braucht JavaScript. Die Bausteine stehen unten als Liste.</p></noscript>
   <script type="text/plain" id="dia-quelle">flowchart LR
@@ -57,50 +57,60 @@
   N_disable(["disable"])
   N_outp(["outp"])
   N_outn(["outn"])
-  N_carrier(("carrier"))
-  N_dec_n(("dec_n"))
-  N_dec_p(("dec_p"))
-  N_dir_n(("dir_n"))
-  N_dir_p(("dir_p"))
-  N_drive_n(("drive_n"))
-  N_drive_p(("drive_p"))
-  N_falling(("falling"))
-  N_gate_enable(("gate_enable"))
-  N_on_n(("on_n"))
-  N_on_p(("on_p"))
-  N_pwm_n(("pwm_n"))
-  N_pwm_p(("pwm_p"))
-  N_pwm_raw(("pwm_raw"))
-  N_state_n(("state_n"))
-  N_state_p(("state_p"))
-  N_swn(("swn"))
-  N_swp(("swp"))
-  E_vtriangle("Vtriangle<br>Spannungsquelle")
-  E_bgate("Bgate<br>B V-Quelle")
-  E_bcommand("Bcommand<br>B V-Quelle")
-  E_xpwm[["Xpwm<br>PWM_QUALIFY"]]
-  E_bdrivep("BdriveP<br>B V-Quelle")
-  E_bdriven("BdriveN<br>B V-Quelle")
-  E_bdrivep("BdriveP<br>B V-Quelle")
-  E_bdriven("BdriveN<br>B V-Quelle")
-  E_bfalling("Bfalling<br>B V-Quelle")
-  E_bstate_p("Bstate_p<br>B V-Quelle")
-  E_bstate_n("Bstate_n<br>B V-Quelle")
-  E_bon_p("Bon_p<br>B V-Quelle")
-  E_bdec_p("Bdec_p<br>B V-Quelle")
-  E_bdir_p("Bdir_p<br>B V-Quelle")
-  E_blegp("Blegp<br>B V-Quelle")
-  E_vlegp("Vlegp<br>Spannungsquelle")
-  E_bon_n("Bon_n<br>B V-Quelle")
-  E_bdec_n("Bdec_n<br>B V-Quelle")
-  E_bdir_n("Bdir_n<br>B V-Quelle")
-  E_blegn("Blegn<br>B V-Quelle")
-  E_vlegn("Vlegn<br>Spannungsquelle")
-  E_bbusp("Bbusp<br>B I-Quelle")
-  E_bbusn("Bbusn<br>B I-Quelle")
-  E_xfilter[["Xfilter<br>BTL_OUTPUT_FILTER"]]
-  E_rprobep["RprobeP<br>1Meg"]
-  E_rproben["RprobeN<br>1Meg"]
+  subgraph GR0["Träger, Sperre und Pulsprüfung"]
+    N_carrier(("carrier"))
+    N_gate_enable(("gate_enable"))
+    N_pwm_n(("pwm_n"))
+    N_pwm_p(("pwm_p"))
+    N_pwm_raw(("pwm_raw"))
+    E_vtriangle("Vtriangle<br>Spannungsquelle")
+    E_bgate("Bgate<br>B V-Quelle")
+    E_bcommand("Bcommand<br>B V-Quelle")
+    E_xpwm[["Xpwm<br>PWM_QUALIFY"]]
+  end
+  subgraph GR1["Ansteuerung und Rampenzustand"]
+    N_drive_n(("drive_n"))
+    N_drive_p(("drive_p"))
+    N_falling(("falling"))
+    N_state_n(("state_n"))
+    N_state_p(("state_p"))
+    E_bdrivep("BdriveP<br>B V-Quelle")
+    E_bdriven("BdriveN<br>B V-Quelle")
+    E_bdrivep("BdriveP<br>B V-Quelle")
+    E_bdriven("BdriveN<br>B V-Quelle")
+    E_bfalling("Bfalling<br>B V-Quelle")
+    E_bstate_p("Bstate_p<br>B V-Quelle")
+    E_bstate_n("Bstate_n<br>B V-Quelle")
+  end
+  subgraph GR2["Brückenzweig p (Strom, Diodenentscheidu…"]
+    N_dec_p(("dec_p"))
+    N_dir_p(("dir_p"))
+    N_on_p(("on_p"))
+    N_swp(("swp"))
+    E_bon_p("Bon_p<br>B V-Quelle")
+    E_bdec_p("Bdec_p<br>B V-Quelle")
+    E_bdir_p("Bdir_p<br>B V-Quelle")
+    E_blegp("Blegp<br>B V-Quelle")
+    E_vlegp("Vlegp<br>Spannungsquelle")
+    E_bbusp("Bbusp<br>B I-Quelle")
+  end
+  subgraph GR3["Brückenzweig n (Strom, Diodenentscheidu…"]
+    N_dec_n(("dec_n"))
+    N_dir_n(("dir_n"))
+    N_on_n(("on_n"))
+    N_swn(("swn"))
+    E_bon_n("Bon_n<br>B V-Quelle")
+    E_bdec_n("Bdec_n<br>B V-Quelle")
+    E_bdir_n("Bdir_n<br>B V-Quelle")
+    E_blegn("Blegn<br>B V-Quelle")
+    E_vlegn("Vlegn<br>Spannungsquelle")
+    E_bbusn("Bbusn<br>B I-Quelle")
+  end
+  subgraph GR4["Ausgangsfilter und Messlast"]
+    E_xfilter[["Xfilter<br>BTL_OUTPUT_FILTER"]]
+    E_rprobep["RprobeP<br>1Meg"]
+    E_rproben["RprobeN<br>1Meg"]
+  end
 
   E_vtriangle --- N_carrier
   E_bgate --> N_gate_enable

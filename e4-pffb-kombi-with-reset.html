@@ -48,7 +48,7 @@
   </div>
   <ul class="legende" aria-label="Legende"><li><span class="chip stand-netzliste"><span aria-hidden="true">▣</span> Netzliste</span> Beim Build aus der SPICE-Netzliste erzeugt; zeigt, was in der Datei steht, und ist keine eigene Entscheidung.</li></ul>
   <p class="hinweis">Knoten anklicken oder mit Tab anwählen und Enter drücken. Zoom mit Strg/Cmd + Mausrad, verschieben durch Ziehen.</p>
-  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".3"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
+  <div class="dia-fenster" id="dia-fenster" data-zoom-min=".5"><div class="dia-innen" id="dia-innen" aria-hidden="false"></div></div>
   <div class="dia-druck" id="dia-druck" aria-hidden="true"></div>
   <noscript><p class="hinweis">Das Diagramm braucht JavaScript. Die Bausteine stehen unten als Liste.</p></noscript>
   <script type="text/plain" id="dia-quelle">flowchart LR
@@ -60,36 +60,42 @@
   N_swn(["swn"])
   N_disable(["disable"])
   N_modulation(["modulation"])
-  N_command(["command"])
-  N_error(("error"))
-  N_sense(("sense"))
-  N_split_lp(("split_lp"))
-  N_sw_sense(("sw_sense"))
-  N_y1(("y1"))
-  N_y2(("y2"))
-  E_bsplit_err("Bsplit_err<br>B V-Quelle")
-  E_rsplit["Rsplit<br>1k"]
-  E_csplit["Csplit<br>1/(6.28318530717958…"]
-  E_esw_raw("Esw_raw<br>E-Quelle")
-  E_rsw_lp["Rsw_lp<br>1k"]
-  E_csw_lp["Csw_lp<br>1/(6.28318530717958…"]
-  E_esense("Esense<br>E-Quelle")
-  E_vinj_sense("Vinj_sense<br>Spannungsquelle")
-  E_eerror("Eerror<br>E-Quelle")
-  E_gi1("Gi1<br>G-Quelle")
-  E_ci1["Ci1<br>1u"]
-  E_ri1["Ri1<br>1/(6.28318530717958…"]
-  E_iinj_y1("Iinj_y1<br>Stromquelle")
-  E_gi2("Gi2<br>G-Quelle")
-  E_ci2["Ci2<br>1u"]
-  E_ri2["Ri2<br>1/(6.28318530717958…"]
-  E_ecommand("Ecommand<br>E-Quelle")
-  E_vinj("Vinj<br>Spannungsquelle")
-  E_bmod("Bmod<br>B V-Quelle")
-  E_baw1("Baw1<br>B I-Quelle")
-  E_baw2("Baw2<br>B I-Quelle")
-  E_sreset1["Sreset1<br>KOMBI_RESET"]
-  E_sreset2["Sreset2<br>KOMBI_RESET"]
+  subgraph GR0["Abgriffe: Filterausgang und Schaltknoten"]
+    N_sense(("sense"))
+    N_split_lp(("split_lp"))
+    N_sw_sense(("sw_sense"))
+    E_bsplit_err("Bsplit_err<br>B V-Quelle")
+    E_rsplit["Rsplit<br>1k"]
+    E_csplit["Csplit<br>1/(6.28318530717958…"]
+    E_esw_raw("Esw_raw<br>E-Quelle")
+    E_rsw_lp["Rsw_lp<br>1k"]
+    E_csw_lp["Csw_lp<br>1/(6.28318530717958…"]
+    E_esense("Esense<br>E-Quelle")
+    E_vinj_sense("Vinj_sense<br>Spannungsquelle")
+  end
+  subgraph GR1["Fehlerverstärkung und Integratoren"]
+    N_error(("error"))
+    N_y1(("y1"))
+    N_y2(("y2"))
+    E_eerror("Eerror<br>E-Quelle")
+    E_gi1("Gi1<br>G-Quelle")
+    E_ci1["Ci1<br>1u"]
+    E_ri1["Ri1<br>1/(6.28318530717958…"]
+    E_iinj_y1("Iinj_y1<br>Stromquelle")
+    E_gi2("Gi2<br>G-Quelle")
+    E_ci2["Ci2<br>1u"]
+    E_ri2["Ri2<br>1/(6.28318530717958…"]
+  end
+  subgraph GR2["Stellgröße, Modulation und Begrenzung"]
+    N_command(["command"])
+    E_ecommand("Ecommand<br>E-Quelle")
+    E_vinj("Vinj<br>Spannungsquelle")
+    E_bmod("Bmod<br>B V-Quelle")
+    E_baw1("Baw1<br>B I-Quelle")
+    E_baw2("Baw2<br>B I-Quelle")
+    E_sreset1["Sreset1<br>KOMBI_RESET"]
+    E_sreset2["Sreset2<br>KOMBI_RESET"]
+  end
 
   N_outp -.-> E_bsplit_err
   N_outn -.-> E_bsplit_err
